@@ -1,0 +1,8 @@
+{
+    "name": "agents",
+    "version": "0.0.0",
+    "private": true,
+    "devDependencies": {
+        "@sierra/cli": "https://packages.sierra.ai/cli-0.20260504.7182651.tgz"
+    }
+}

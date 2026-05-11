@@ -1,0 +1,27 @@
+{
+    "name": "base",
+    "version": "0.0.0",
+    "private": true,
+    "scripts": {
+        "upload": "sierra upload",
+        "build": "sierra build",
+        "watch": "sierra watch",
+        "check": "sierra check"
+    },
+    "dependencies": {
+        "@sierra/integrations-builtin": "https://packages.sierra.ai/integrations-builtin-0.20260504.7182651.tgz",
+        "@sierra/agent": "https://packages.sierra.ai/agent-0.20260504.7182651.tgz",
+        "@sierra/integrations-sdk": "https://packages.sierra.ai/integrations-sdk-0.20260504.7182651.tgz",
+        "@sierra/lib": "https://packages.sierra.ai/lib-0.20260504.7182651.tgz"
+    },
+    "devDependencies": {
+        "@sierra/content-schema": "https://packages.sierra.ai/content-schema-0.20260504.7182651.tgz",
+        "@sierra/cli": "https://packages.sierra.ai/cli-0.20260504.7182651.tgz"
+    },
+    "sierra": {
+        "integrationPackages": [
+            "@sierra/integrations-builtin/integrations",
+            "./integrations"
+        ]
+    }
+}

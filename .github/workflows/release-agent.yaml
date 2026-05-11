@@ -1,0 +1,89 @@
+name: release-agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      org_id:
+        description: "Sierra organization ID"
+        required: true
+        type: string
+      agent_id:
+        description: "Sierra agent ID"
+        required: true
+        type: string
+      workspace_id:
+        description: "Workspace to upload code to and create snapshot from"
+        required: true
+        type: string
+      agent_directory:
+        description: "Path to agent directory (e.g., agents/base)"
+        required: true
+        type: string
+      snapshot_description:
+        description: "Description for the snapshot"
+        required: true
+        type: string
+      release_target:
+        description: "Release target environment (e.g., default). If empty, no release is created."
+        required: false
+        type: string
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SIERRA_ORG_ID: ${{ inputs.org_id }}
+      SIERRA_AGENT_ID: ${{ inputs.agent_id }}
+      SIERRA_WORKSPACE_ID: ${{ inputs.workspace_id }}
+      SIERRA_ADMIN_API_TOKEN: ${{ secrets.SIERRA_ADMIN_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: 10
+      - uses: actions/setup-node@v4.3.0
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Configure SDK packages auth
+        run: |
+          echo "//packages.sierra.ai/:_authToken=${{ secrets.SDK_PACKAGES_AUTH_TOKEN }}" >> ~/.npmrc
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build archive
+        id: archive
+        working-directory: ${{ inputs.agent_directory }}
+        run: |
+          ARCHIVE_PATH=$(mktemp)
+          pnpm sierra archive "$ARCHIVE_PATH"
+          echo "path=$ARCHIVE_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Upload code
+        working-directory: ${{ inputs.agent_directory }}
+        run: |
+          pnpm sierra api /admin/1/orgs/{org_id}/agents/{agent_id}/workspaces/{workspace_id}/code \
+            --input=${{ steps.archive.outputs.path }}
+
+      - name: Create snapshot
+        id: snapshot
+        working-directory: ${{ inputs.agent_directory }}
+        run: |
+          RESPONSE=$(pnpm sierra api /admin/1/orgs/{org_id}/agents/{agent_id}/snapshots \
+            -F workspace_id={workspace_id} \
+            -F description="${{ inputs.snapshot_description }}")
+          echo "response=$RESPONSE"
+          SNAPSHOT_NUMBER=$(echo "$RESPONSE" | jq -r '.snapshot_number')
+          echo "snapshot_number=$SNAPSHOT_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Create release
+        if: ${{ inputs.release_target != '' }}
+        working-directory: ${{ inputs.agent_directory }}
+        run: |
+          pnpm sierra api /admin/1/orgs/{org_id}/agents/{agent_id}/releases/${{ inputs.release_target }} \
+            -F snapshot_number=${{ steps.snapshot.outputs.snapshot_number }}

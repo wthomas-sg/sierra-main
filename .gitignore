@@ -1,0 +1,41 @@
+# Standard OS files
+.DS_Store
+
+# pnpm / npm
+node_modules/
+
+# Agent SDK build artifacts
+*.js
+*.js.map
+*.css.map
+**/.targets/*
+tsconfig.tsbuildinfo
+
+# Generated web build artifacts
+agents/base/web/build/
+
+# Likely to contain the user's packages auth token
+.npmrc
+
+# Cursor artifacts
+.cursor/mcp.json
+
+# Claude Code / Codex artifacts
+.claude/
+.codex/
+
+# Composer local build
+agents/base/.composer/
+
+# Build outputs
+**/build/*
+
+# Generated integrations metadata
+integrations.json
+
+# Local reference materials
+context/
+references/
+
+# MCP config (contains auth tokens)
+.mcp.json

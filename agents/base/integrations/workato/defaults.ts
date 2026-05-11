@@ -1,0 +1,35 @@
+// Copyright Sierra
+
+/** Default empty data payload for a failed or unauthenticated getOrderDetails response. */
+export const DEFAULT_ORDER_DETAILS_DATA = {
+    In_Hand_Date: "",
+    Qty: 0,
+    FulfillmentStatus: "",
+    DeliveryMethod: "",
+    message: "",
+    Mobile_Transfer_URL: "",
+    Event_within_24hr: false,
+    CustomerName: "",
+    EventPassed: false,
+    SellerContact: "",
+    SellerOrderID: "",
+    TicketSection: "",
+    TicketRow: "",
+    Get_Order_Details_Event_Name: "",
+    EventDateTime: "",
+    market_id: "",
+    ticket_qty: "",
+    Home_team_name: "",
+    VenueName: "",
+    fulfillment: {
+        primary_provider: "",
+        in_hand_date: "",
+        delivery_method: "",
+    },
+    Event_within_48hr: false,
+    is_resale_eligible: false,
+    Integrated_provider: "",
+    Mobile_Transfer_Type: "",
+    userID: "",
+    eventID: "",
+} as const;

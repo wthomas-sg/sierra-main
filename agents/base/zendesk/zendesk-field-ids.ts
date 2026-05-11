@@ -1,0 +1,73 @@
+// Copyright Sierra
+
+import { env } from "@sierra/agent";
+
+const SANDBOX_FIELDS = {
+    platformConversationId: "40211297789843",
+    customerDesc: "40211321267987",
+    userFirstName: "40211298262675",
+    userEmail: "40211291660563",
+    orderId: "40211266061075",
+    orderStatus: "40211290761363",
+    fulfillmentStatus: "40211321394963",
+    deliveryMethod: "40211290515219",
+    mobileTransferUrl: "40211275433619",
+    hasMobileTransferLink: "40211297043347",
+    eventTitle: "40211261232403",
+    eventId: "40211290370195",
+    eventDate: "40211298014483",
+    within24Hours: "35123069582995",
+    within48Hours: "31444060595603",
+    swapsEligible: "40211304353171",
+    taxonomy: "40211287208211",
+    homeTeam: "40211297441299",
+    isPaciolan: "40211298132243",
+    isJujamcynVenue: "40211297569427",
+    mobileOperatingSystem: "40211287283091",
+    contactEmail: "40211290630675",
+    sellerOrderId: "48409261506707",
+    userId: "45073746253331",
+    eventToday: "40211261980435",
+    customerProvidedEmail: "40211262063763",
+    orderNumberUserEntered: "40211304941971",
+    issueType: "40211270587027",
+    flowName: "40211291283987",
+    priority: "40211025164179",
+} as const;
+
+const PROD_FIELDS = {
+    platformConversationId: "33230837592467",
+    customerDesc: "33231473586067",
+    userFirstName: "35690150840595",
+    userEmail: "38747885195027",
+    orderId: "22818414",
+    orderStatus: "33229958163475",
+    fulfillmentStatus: "33231891706771",
+    deliveryMethod: "33146413372819",
+    mobileTransferUrl: "33145802099603",
+    hasMobileTransferLink: "33145662000787",
+    eventTitle: "33145986130963",
+    eventId: "33146037052435",
+    eventDate: "33231512525459",
+    within24Hours: "35123069582995",
+    within48Hours: "33145940976147",
+    swapsEligible: "33146142654995",
+    taxonomy: "33146769891987",
+    homeTeam: "33146845068051",
+    isPaciolan: "33257503106067",
+    isJujamcynVenue: "33147051490451",
+    mobileOperatingSystem: "33146962903443",
+    contactEmail: "33146884150675",
+    sellerOrderId: "48409373295891",
+    userId: "45379438666387",
+    eventToday: "33231151472659",
+    customerProvidedEmail: "33231313322643",
+    orderNumberUserEntered: "33231249916179",
+    issueType: "33114185995795",
+    flowName: "33231702675987",
+    priority: "20172798",
+} as const satisfies { [K in keyof typeof SANDBOX_FIELDS]: string };
+
+export function getZendeskFields() {
+    return env.name === "production" ? PROD_FIELDS : SANDBOX_FIELDS;
+}

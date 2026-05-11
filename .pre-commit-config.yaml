@@ -1,0 +1,53 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-merge-conflict
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: "v2.7.1"
+    hooks:
+      - id: prettier
+        types_or: [javascript, jsx, ts, tsx, css, json, yaml]
+        additional_dependencies:
+          - prettier@3.3.3
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: [
+            "--disable-plugin",
+            "KeywordDetector",
+            "--no-verify", # Skip network requests to test tokens, we don't want CI to depend on external services
+            "--exclude-files",
+            'pnpm-lock.yaml|fixtures|\.ipynb$|.xcscheme|\.test\.json$|\.test\.jwt$',
+            "--exclude-secrets",
+            "^[A-Za-z]+-[A-Z0-9]{26}$", # allow prefixed ULIDs
+          ]
+        exclude: (pnpm-lock.yaml|fixtures|\.ipynb$|.xcscheme|\.test\.json$|\.test\.jwt$)
+  - repo: local
+    hooks:
+      - id: check-forbidden-strings
+        name: check for forbidden strings
+        entry: "(NOCOMMIT|DO NOT COMMIT|DO NOT SUBMIT)"
+        exclude: |
+          (?x)^(
+              .pre-commit-config.yaml|
+          )$
+        language: pygrep
+        fail_fast: true
+      - id: check-copyrights
+        name: check copyrights
+        language: python
+        entry: ./bin/githooks/check-copyrights.py
+        types_or: [javascript, jsx, ts, tsx, css, go, proto, python, shell, swift, kotlin]
+      - id: journeys-check
+        name: check journeys
+        language: python
+        entry: ./bin/githooks/journeys-check.py
+        require_serial: true # The script determines which journeys to check based on all the modified files
+        types_or: [ts, tsx, javascript, jsx, json, yaml]
+default_language_version:
+  node: "20.0.0"
+default_stages: [pre-commit]
+default_install_hook_types: [pre-commit, commit-msg]

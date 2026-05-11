@@ -1,0 +1,47 @@
+/* Copyright Sierra */
+
+/*
+ * Always show the chat widget's carousel scrollbar.
+ *
+ * The Sierra SDK's built-in Carousel uses overflow-x-auto with no
+ * navigation buttons or pagination dots. On macOS with the default
+ * "Show scroll bars: When scrolling" preference, even custom-styled
+ * ::-webkit-scrollbar elements still auto-hide along with the native
+ * overlay scrollbar. That leaves pure mouse users (no trackpad, no
+ * horizontal scroll wheel) with no visible affordance to navigate
+ * past the cards that fit on screen.
+ *
+ * We override overflow-x to scroll (instead of the SDK's auto) so the
+ * browser reserves permanent space for the scrollbar and can't auto-
+ * hide it, then pair it with custom ::-webkit-scrollbar dimensions to
+ * opt out of the overlay scrollbar style on Chromium/Safari. The
+ * :has() selector targets the carousel's exact DOM signature so we
+ * don't restyle other scrollable regions of the widget.
+ */
+
+div.overflow-x-auto:has(> div.flex[style*="fit-content"]) {
+    overflow-x: scroll !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.35) rgba(0, 0, 0, 0.05);
+    padding-bottom: 0.25rem;
+}
+
+div.overflow-x-auto:has(> div.flex[style*="fit-content"])::-webkit-scrollbar {
+    height: 8px;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+div.overflow-x-auto:has(> div.flex[style*="fit-content"])::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+}
+
+div.overflow-x-auto:has(> div.flex[style*="fit-content"])::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 4px;
+}
+
+div.overflow-x-auto:has(> div.flex[style*="fit-content"])::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.55);
+}

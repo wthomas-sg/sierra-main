@@ -1,0 +1,6 @@
+packages:
+  - agents
+  - agents/**
+
+onlyBuiltDependencies:
+  - esbuild

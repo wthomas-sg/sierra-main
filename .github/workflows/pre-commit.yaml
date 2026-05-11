@@ -1,0 +1,56 @@
+name: pre-commit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Depth 1 is the temporary merge commit for the PR. Depth 2 adds the
+          # two parents: the "base" and "head" commits we diff against for PRs,
+          # below.
+          #fetch-depth: 2
+
+          # TODO(plinehan): The `github.event.pull_request.base.sha` and the
+          # parent of the merge commit are not the same, so the above doesn't
+          # work. We should run against the parents of the merge commit, which
+          # may be more recent than the base.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: 10
+      - uses: actions/setup-node@v4.3.0
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Configure SDK packages auth
+        run: |
+          echo "//packages.sierra.ai/:_authToken=${{ secrets.SDK_PACKAGES_AUTH_TOKEN }}" >> ~/.npmrc
+      - name: Install dependencies
+        run: pnpm install
+
+      # Invoke pre-commit
+      # When running on main, run 'pre-commit --all-files', but
+      # within a pull request only on changed files.
+      - name: pre-commit-all-files
+        uses: pre-commit/action@v3.0.1
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          extra_args: --verbose --all-files
+
+      - name: pre-commit-changed-only
+        uses: pre-commit/action@v3.0.1
+        if: ${{ github.event_name == 'pull_request' }}
+        with:
+          extra_args: --verbose --from-ref ${{ github.event.pull_request.base.sha }} --to-ref ${{ github.event.pull_request.head.sha }}
